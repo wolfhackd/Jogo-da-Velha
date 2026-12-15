@@ -44,8 +44,14 @@ export function gameHandler(io: Server, socket: Socket){
         //posso enviar o winner board aqui
         //Tenho que devolver o tabuleiro vencedor 
         if (winner) {
+            const winningBoard = [...game.board];
             addWinnerPoint(winner,game);
-            io.to(roomId).emit("game:win", game);
+            io.to(roomId).emit("game:win", {
+                ...game,
+                board: winningBoard,
+                winner: winner.player,
+                boardWinner: winner.boardWinner,
+            });
         }
     });
 }
