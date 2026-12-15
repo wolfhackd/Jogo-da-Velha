@@ -82,6 +82,7 @@ export const Games = new Map<string, Game>();
 ### Client -> Server
 
 - `room:join` — entra em uma sala (`roomId`)
+- `room:leave` — sai da sala ao deixar a partida
 - `game:play` — envia uma jogada (`position`, `roomId`)
 
 ### Server -> Client
@@ -115,6 +116,8 @@ O backend fica disponível em:
 ```text
 http://localhost:8000
 ```
+
+O servidor aceita a variável de ambiente `PORT` para configurar outra porta. No Docker, a porta exposta é `8000`.
 
 ## Testes
 

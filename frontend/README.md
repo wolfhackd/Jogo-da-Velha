@@ -43,6 +43,9 @@ VITE_BACKEND_URL=http://localhost:8000
 ```
 
 > Ajuste a URL conforme o ambiente do backend. Se o backend estiver em outro host ou porta, substitua o valor acima.
+> Se `VITE_BACKEND_URL` não estiver definido, o frontend usa `http://localhost:8000`.
+
+Ao criar a imagem Docker, configure a URL do backend no build: `docker build --build-arg VITE_BACKEND_URL=https://seu-backend.example -t jogo-frontend .`.
 
 ## Scripts
 
@@ -84,7 +87,8 @@ Na rota `/`, o usuário pode:
 Ao acessar `/game/:roomId`, o frontend:
 
 - conecta ao Socket.IO;
-- envia o evento para entrar na sala;
+- entra na sala somente depois da conexão ser estabelecida;
+- sai da sala ao deixar a tela da partida;
 - recebe o estado inicial do jogo;
 - sincroniza a vez do jogador e o tabuleiro.
 

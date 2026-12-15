@@ -3,15 +3,16 @@ import cors from "@fastify/cors";
 import { Server } from "socket.io";
 import { registerConnection } from "./socket/connection.js";
 import { socketMiddleware } from "./socket/middleware/middleware.js";
+import process from "node:process";
 
-const PORT = 8000;
+const PORT = Number(process.env.PORT ?? 8000);
 const app = fastify();
 
 app.register(cors, {
     origin: "*"
 });
 
-const io = new Server(app.server,{
+const io = new Server(app.server, {
     cors: {
         origin: "*",
         methods: ["GET", "POST"]
@@ -20,10 +21,14 @@ const io = new Server(app.server,{
 
 io.use(socketMiddleware);
 
-io.on("connection", (socket)=>{
+io.on("connection", (socket) => {
     registerConnection(io, socket);
 });
 
-app.listen({host: "0.0.0.0", port: PORT as number }, ()=>{
-    console.log(`Server running on port ${PORT}, http://localhost:${PORT}`);
-})
+try {
+    const address = await app.listen({ host: "0.0.0.0", port: PORT });
+    app.log.info(`Server running at ${address}`);
+} catch (error) {
+    app.log.error(error);
+    process.exitCode = 1;
+}

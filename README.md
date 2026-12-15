@@ -39,6 +39,7 @@ O backend inicia um servidor Fastify e um Socket.IO na porta 8000. Ele escuta ev
 ### Frontend
 
 O frontend exibe a tela inicial para criar ou entrar em uma sala e a tela de jogo para realizar as jogadas. Ele se conecta ao backend via Socket.IO e atualiza o tabuleiro com base nos eventos enviados pelo servidor.
+O identificador do jogador é persistido no navegador para que a reconexão use a mesma identidade, e a entrada na sala ocorre após a conexão Socket.IO estar estabelecida.
 
 ## Estrutura do repositório
 
@@ -130,6 +131,8 @@ http://localhost:5173
 
 > Se o backend estiver em outra porta ou host, ajuste `VITE_BACKEND_URL` antes de iniciar o frontend.
 
+Para construir a imagem Docker do frontend apontando para outro endereço de backend, passe `--build-arg VITE_BACKEND_URL=https://seu-backend.example` ao `docker build`. A imagem usa `http://localhost:8000` como padrão.
+
 ## Fluxo de uso
 
 1. O usuário abre a aplicação na rota `/`.
@@ -149,6 +152,7 @@ http://localhost:5173
 ### Eventos do cliente para o servidor
 
 - `room:join`: entra em uma sala
+- `room:leave`: sai da sala ao sair da tela do jogo
 - `game:play`: envia a jogada com `position` e `roomId`
 
 ### Eventos do servidor para o cliente

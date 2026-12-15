@@ -4,6 +4,15 @@ import { createGame } from "../game/game.factory.js";
 
 export function roomHandler(io: Server, socket: Socket) {
     socket.on("room:join", (roomId: string) => {
+        if (typeof roomId !== "string" || roomId.trim() === "") {
+            socket.emit("game:error", { message: "Invalid room ID" });
+            return;
+        }
+
+        if (socket.rooms.has(roomId)) {
+            return;
+        }
+
         const userId = socket.data.userId;
 
         let game = Games.get(roomId);
@@ -38,6 +47,10 @@ export function roomHandler(io: Server, socket: Socket) {
 
             Games.set(roomId, game);
 
+            if (game.players.O) {
+                io.to(roomId).emit("game:start", game);
+            }
+
             return;
         }
 
@@ -55,7 +68,6 @@ export function roomHandler(io: Server, socket: Socket) {
             });
 
             Games.set(roomId, game);
-
             io.to(roomId).emit("game:start", game);
 
             return;
@@ -90,5 +102,11 @@ export function roomHandler(io: Server, socket: Socket) {
         socket.emit("game:error", {
             message: "Room full",
         });
+    });
+
+    socket.on("room:leave", (roomId: string) => {
+        if (typeof roomId === "string" && roomId.trim() !== "") {
+            socket.leave(roomId);
+        }
     });
 }

@@ -5,7 +5,6 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { v4 as uuidv4 } from 'uuid';
-import { socket } from "~/config/socket/socket";
 
 export default function Home() {
     const navigate = useNavigate();

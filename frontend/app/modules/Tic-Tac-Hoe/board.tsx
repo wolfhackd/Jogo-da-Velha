@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import { Square } from "./square";
 import { socket } from "~/config/socket/socket";
 
+type Player = {
+    userId: string;
+    socketId: string;
+} | null;
+
 export type Game = {
     roomId: string;
     board: ("X" | "O" | null)[];
     currentPlayer: "X" | "O";
-    winner: "X" | "O" | null;
-
     players: {
-        X: string | null;
-        O: string | null;
+        X: Player;
+        O: Player;
     };
 
     moves: {
@@ -47,9 +50,7 @@ export function Board({ game }: GameProps) {
 
     useEffect(()=>{
         const handleGameUpdate = (data: GameUpdate) => {
-            localGame && setGame({...localGame, ...data});
-            console.log("Jogo atualizado:", data);
-            console.log("Jogo local:", localGame);
+            setGame(currentGame => currentGame ? { ...currentGame, ...data } : currentGame);
         }
 
         socket.on("game:board", handleGameUpdate);
@@ -57,11 +58,11 @@ export function Board({ game }: GameProps) {
         return () => {
             socket.off("game:board", handleGameUpdate);
         }
-    })
+    }, [])
 
     function handleClick(index: number) {
-        socket.emit('game:play', {position: index, roomId: localGame!.roomId});
-        console.log("Clicou na posição:", index);
+        if (!localGame) return;
+        socket.emit("game:play", { position: index, roomId: localGame.roomId });
     };
 
     return (
